@@ -31,11 +31,21 @@ class _HomeScreenState extends State<HomeScreen> {
       icon: Icons.sports_baseball_rounded,
       done: false,
     ),
+    _CareTask(
+      title: 'Brush Coat & Paws',
+      subtitle: '8:00 PM • 10 mins grooming',
+      icon: Icons.content_cut_rounded,
+      done: false,
+    ),
   ];
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final completedTasks = _tasks.where((t) => t.done).toList();
+    final pendingTasks = _tasks.where((t) => !t.done).toList();
+    final progress = _tasks.isEmpty ? 0.0 : completedTasks.length / _tasks.length;
+    final progressPercent = (progress * 100).round();
 
     return Scaffold(
       body: SafeArea(
@@ -60,7 +70,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Daily care for your best friend',
+                        'Every paw Deserves Care',
                         style: textTheme.bodyMedium?.copyWith(
                           color: AppColors.warmGrey,
                         ),
@@ -83,111 +93,171 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 20),
 
-              // Hero Pet Card
+              // Pet Details Card
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: AppColors.pastelGreen.withValues(alpha: 0.45),
+                  color: AppColors.pastelGreen.withValues(alpha: 0.42),
                   borderRadius: BorderRadius.circular(28),
                   border: Border.all(
                     color: AppColors.pastelGreen,
                     width: 1.2,
                   ),
                 ),
-                child: Row(
+                child: Column(
                   children: [
-                    const PetIllustration(size: 104),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.white,
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Text(
-                              'Happy & Healthy',
-                              style: textTheme.labelSmall?.copyWith(
-                                color: AppColors.sageGreen,
-                                fontWeight: FontWeight.w700,
+                    Row(
+                      children: [
+                        const PetIllustration(size: 96),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.white,
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Text(
+                                  'Happy & Healthy',
+                                  style: textTheme.labelSmall?.copyWith(
+                                    color: AppColors.sageGreen,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
                               ),
-                            ),
+                              const SizedBox(height: 8),
+                              Text(
+                                'Milo',
+                                style: textTheme.headlineSmall?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Golden Retriever • 2 yrs',
+                                style: textTheme.bodyMedium?.copyWith(
+                                  color:
+                                      AppColors.deepSage.withValues(alpha: 0.8),
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Milo',
-                            style: textTheme.headlineSmall?.copyWith(
-                              fontWeight: FontWeight.w800,
-                            ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: const [
+                        Expanded(
+                          child: _PetStatPill(
+                            icon: Icons.monitor_weight_outlined,
+                            label: 'Weight',
+                            value: '28 kg',
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'Golden Retriever • 2 yrs',
-                            style: textTheme.bodyMedium?.copyWith(
-                              color: AppColors.deepSage.withValues(alpha: 0.8),
-                            ),
+                        ),
+                        SizedBox(width: 10),
+                        Expanded(
+                          child: _PetStatPill(
+                            icon: Icons.vaccines_outlined,
+                            label: 'Next Vet',
+                            value: 'Jan 18',
                           ),
-                        ],
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+
+              // Daily Progress Card
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: AppColors.white,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: AppColors.cardBorder),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'Daily Progress',
+                          style: textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          '$progressPercent%',
+                          style: textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.sageGreen,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: LinearProgressIndicator(
+                        value: progress,
+                        minHeight: 10,
+                        backgroundColor: AppColors.softMint,
+                        valueColor: const AlwaysStoppedAnimation<Color>(
+                          AppColors.sageGreen,
+                        ),
                       ),
+                    ),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _ProgressCountBadge(
+                            label: 'Pending',
+                            count: pendingTasks.length,
+                            backgroundColor: AppColors.cream,
+                            textColor: AppColors.deepSage,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _ProgressCountBadge(
+                            label: 'Completed',
+                            count: completedTasks.length,
+                            backgroundColor: AppColors.softMint,
+                            textColor: AppColors.sageGreen,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
               ),
               const SizedBox(height: 24),
 
-              // Quick Actions
-              Text(
-                'Quick Actions',
-                style: textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: const [
-                  Expanded(
-                    child: _QuickActionCard(
-                      icon: Icons.medical_services_outlined,
-                      label: 'Vet Visit',
-                    ),
-                  ),
-                  SizedBox(width: 12),
-                  Expanded(
-                    child: _QuickActionCard(
-                      icon: Icons.restaurant_menu_rounded,
-                      label: 'Meals',
-                    ),
-                  ),
-                  SizedBox(width: 12),
-                  Expanded(
-                    child: _QuickActionCard(
-                      icon: Icons.content_cut_rounded,
-                      label: 'Grooming',
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-
-              // Today's Care
+              // Today's Tasks Header
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    "Today's Care",
+                    "Today's Tasks",
                     style: textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   Text(
-                    '${_tasks.where((t) => t.done).length}/${_tasks.length} done',
+                    '${completedTasks.length}/${_tasks.length} done',
                     style: textTheme.labelLarge?.copyWith(
                       color: AppColors.sageGreen,
                       fontWeight: FontWeight.w700,
@@ -195,20 +265,61 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
-              ..._tasks.map(
-                (task) => Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: _CareTaskCard(
-                    task: task,
-                    onToggle: () {
-                      setState(() {
-                        task.done = !task.done;
-                      });
-                    },
-                  ),
+              const SizedBox(height: 14),
+
+              // Pending Tasks Section
+              Text(
+                'Pending Tasks (${pendingTasks.length})',
+                style: textTheme.labelLarge?.copyWith(
+                  color: AppColors.warmGrey,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
+              const SizedBox(height: 10),
+              if (pendingTasks.isEmpty)
+                const _EmptyTaskBanner(message: 'All tasks completed for today!')
+              else
+                ...pendingTasks.map(
+                  (task) => Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: _CareTaskCard(
+                      task: task,
+                      onToggle: () {
+                        setState(() {
+                          task.done = !task.done;
+                        });
+                      },
+                    ),
+                  ),
+                ),
+
+              const SizedBox(height: 14),
+
+              // Completed Tasks Section
+              Text(
+                'Completed Tasks (${completedTasks.length})',
+                style: textTheme.labelLarge?.copyWith(
+                  color: AppColors.sageGreen,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 10),
+              if (completedTasks.isEmpty)
+                const _EmptyTaskBanner(message: 'No completed tasks yet.')
+              else
+                ...completedTasks.map(
+                  (task) => Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: _CareTaskCard(
+                      task: task,
+                      onToggle: () {
+                        setState(() {
+                          task.done = !task.done;
+                        });
+                      },
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
@@ -245,42 +356,118 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-class _QuickActionCard extends StatelessWidget {
+class _PetStatPill extends StatelessWidget {
   final IconData icon;
   final String label;
+  final String value;
 
-  const _QuickActionCard({
+  const _PetStatPill({
     required this.icon,
     required this.label,
+    required this.value,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: AppColors.cardBorder),
+        color: AppColors.white.withValues(alpha: 0.85),
+        borderRadius: BorderRadius.circular(16),
       ),
-      child: Column(
+      child: Row(
         children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: AppColors.softMint,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Icon(icon, color: AppColors.sageGreen, size: 22),
+          Icon(icon, size: 18, color: AppColors.sageGreen),
+          const SizedBox(width: 8),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: AppColors.warmGrey,
+                    ),
+              ),
+              Text(
+                value,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.deepSage,
+                    ),
+              ),
+            ],
           ),
-          const SizedBox(height: 8),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProgressCountBadge extends StatelessWidget {
+  final String label;
+  final int count;
+  final Color backgroundColor;
+  final Color textColor;
+
+  const _ProgressCountBadge({
+    required this.label,
+    required this.count,
+    required this.backgroundColor,
+    required this.textColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
           Text(
             label,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  color: textColor,
                   fontWeight: FontWeight.w600,
                 ),
           ),
+          Text(
+            '$count',
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  color: textColor,
+                  fontWeight: FontWeight.w800,
+                ),
+          ),
         ],
+      ),
+    );
+  }
+}
+
+class _EmptyTaskBanner extends StatelessWidget {
+  final String message;
+
+  const _EmptyTaskBanner({required this.message});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.cardBorder),
+      ),
+      child: Text(
+        message,
+        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: AppColors.warmGrey,
+            ),
+        textAlign: TextAlign.center,
       ),
     );
   }

@@ -33,6 +33,9 @@ void main() {
     await tester.tap(find.text('Get Started'));
     await tester.pumpAndSettle();
     expect(find.text('Milo'), findsOneWidget);
-    expect(find.text("Today's Care"), findsOneWidget);
+    expect(find.text('Daily Progress'), findsOneWidget);
+    expect(find.text("Today's Tasks"), findsOneWidget);
+    expect(find.text('Pending Tasks (2)'), findsOneWidget);
+    expect(find.text('Completed Tasks (2)'), findsOneWidget);
   });
 }
