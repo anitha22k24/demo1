@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'core/theme/app_theme.dart';
-import 'features/home/home_screen.dart';
+import 'features/splash/splash_screen.dart';
 
 class PawPlanApp extends StatelessWidget {
   const PawPlanApp({super.key});
@@ -11,7 +11,7 @@ class PawPlanApp extends StatelessWidget {
       title: 'PawPlan',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      home: const HomeScreen(),
+      home: const SplashScreen(),
     );
   }
 }
