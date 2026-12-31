@@ -4,7 +4,9 @@ import '../home/widgets/pet_illustration.dart';
 import 'models/pet.dart';
 
 class AddPetScreen extends StatefulWidget {
-  const AddPetScreen({super.key});
+  final Pet? existingPet;
+
+  const AddPetScreen({super.key, this.existingPet});
 
   @override
   State<AddPetScreen> createState() => _AddPetScreenState();
@@ -39,6 +41,21 @@ class _AddPetScreenState extends State<AddPetScreen> {
   ];
 
   @override
+  void initState() {
+    super.initState();
+    final pet = widget.existingPet;
+    if (pet != null) {
+      _nameController.text = pet.name;
+      _breedController.text = pet.breed;
+      _ageController.text = pet.age;
+      _weightController.text = pet.weight;
+      _selectedSpecies = pet.species;
+      _selectedGender = pet.gender;
+      _selectedPhoto = pet.photoLabel ?? 'Default';
+    }
+  }
+
+  @override
   void dispose() {
     _nameController.dispose();
     _breedController.dispose();
@@ -51,7 +68,8 @@ class _AddPetScreenState extends State<AddPetScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     final newPet = Pet(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      id: widget.existingPet?.id ??
+          DateTime.now().millisecondsSinceEpoch.toString(),
       name: _nameController.text.trim(),
       species: _selectedSpecies,
       breed: _breedController.text.trim(),
@@ -59,6 +77,7 @@ class _AddPetScreenState extends State<AddPetScreen> {
       weight: _weightController.text.trim(),
       gender: _selectedGender,
       photoLabel: _selectedPhoto,
+      nextVet: widget.existingPet?.nextVet ?? 'Not scheduled',
     );
 
     Navigator.of(context).pop(newPet);
@@ -71,7 +90,7 @@ class _AddPetScreenState extends State<AddPetScreen> {
     return Scaffold(
       backgroundColor: AppColors.cream,
       appBar: AppBar(
-        title: const Text('Add New Pet'),
+        title: Text(widget.existingPet != null ? 'Edit Pet' : 'Add New Pet'),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../pets/add_pet_screen.dart';
 import '../pets/models/pet.dart';
+import '../pets/pet_profile_screen.dart';
 import 'widgets/pet_illustration.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -27,6 +28,38 @@ class _HomeScreenState extends State<HomeScreen> {
       nextVet: 'Jan 18',
     ),
   ];
+
+  Future<void> _openPetProfile() async {
+    final activePet = _pets[_selectedPetIndex];
+    final completedCount = _tasks.where((t) => t.done).length;
+    final pendingCount = _tasks.length - completedCount;
+
+    final result = await Navigator.of(context).push<PetProfileResult>(
+      MaterialPageRoute(
+        builder: (_) => PetProfileScreen(
+          pet: activePet,
+          completedTasks: completedCount,
+          pendingTasks: pendingCount,
+        ),
+      ),
+    );
+
+    if (result == null || !mounted) return;
+    if (result.deleted) {
+      setState(() {
+        if (_pets.length > 1) {
+          _pets.removeAt(_selectedPetIndex);
+          if (_selectedPetIndex >= _pets.length) {
+            _selectedPetIndex = _pets.length - 1;
+          }
+        }
+      });
+    } else if (result.updatedPet != null) {
+      setState(() {
+        _pets[_selectedPetIndex] = result.updatedPet!;
+      });
+    }
+  }
 
   Future<void> _openAddPet() async {
     final newPet = await Navigator.of(context).push<Pet>(
@@ -162,7 +195,9 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 16),
 
               // Pet Details Card
-              Container(
+              GestureDetector(
+                onTap: _openPetProfile,
+                child: Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
@@ -242,6 +277,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ],
                 ),
+              ),
               ),
               const SizedBox(height: 20),
 
@@ -397,6 +433,10 @@ class _HomeScreenState extends State<HomeScreen> {
         indicatorColor: AppColors.softMint,
         selectedIndex: _selectedIndex,
         onDestinationSelected: (index) {
+          if (index == 2) {
+            _openPetProfile();
+            return;
+          }
           setState(() {
             _selectedIndex = index;
           });
