@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../feeding/feeding_planner_screen.dart';
+import '../grooming/grooming_planner_screen.dart';
+import '../health/health_tracker_screen.dart';
 import '../pets/add_pet_screen.dart';
 import '../pets/models/pet.dart';
 import '../pets/pet_profile_screen.dart';
+import '../playtime/playtime_planner_screen.dart';
+import '../routine/utils/daily_routine_generator.dart';
+import '../walking/walking_planner_screen.dart';
 import 'widgets/pet_illustration.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -53,11 +58,13 @@ class _HomeScreenState extends State<HomeScreen> {
           if (_selectedPetIndex >= _pets.length) {
             _selectedPetIndex = _pets.length - 1;
           }
+          _refreshRoutineForActivePet();
         }
       });
     } else if (result.updatedPet != null) {
       setState(() {
         _pets[_selectedPetIndex] = result.updatedPet!;
+        _refreshRoutineForActivePet();
       });
     }
   }
@@ -70,36 +77,22 @@ class _HomeScreenState extends State<HomeScreen> {
       setState(() {
         _pets.add(newPet);
         _selectedPetIndex = _pets.length - 1;
+        _refreshRoutineForActivePet();
       });
     }
   }
 
-  final List<_CareTask> _tasks = [
-    _CareTask(
-      title: 'Morning Walk',
-      subtitle: '7:30 AM • 30 mins',
-      icon: Icons.directions_walk_rounded,
-      done: true,
-    ),
-    _CareTask(
-      title: 'Breakfast & Vitamins',
-      subtitle: '8:15 AM • 1.5 cups kibble',
-      icon: Icons.restaurant_rounded,
-      done: true,
-    ),
-    _CareTask(
-      title: 'Evening Park Play',
-      subtitle: '5:30 PM • Fetch & socialization',
-      icon: Icons.sports_baseball_rounded,
-      done: false,
-    ),
-    _CareTask(
-      title: 'Brush Coat & Paws',
-      subtitle: '8:00 PM • 10 mins grooming',
-      icon: Icons.content_cut_rounded,
-      done: false,
-    ),
-  ];
+  late List<DailyCareItem> _tasks;
+
+  @override
+  void initState() {
+    super.initState();
+    _tasks = DailyRoutineGenerator.generateFor(_pets[_selectedPetIndex]);
+  }
+
+  void _refreshRoutineForActivePet() {
+    _tasks = DailyRoutineGenerator.generateFor(_pets[_selectedPetIndex]);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -175,6 +168,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           onSelected: (_) {
                             setState(() {
                               _selectedPetIndex = index;
+                              _refreshRoutineForActivePet();
                             });
                           },
                         ),
@@ -590,22 +584,8 @@ class _EmptyTaskBanner extends StatelessWidget {
   }
 }
 
-class _CareTask {
-  final String title;
-  final String subtitle;
-  final IconData icon;
-  bool done;
-
-  _CareTask({
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-    required this.done,
-  });
-}
-
 class _CareTaskCard extends StatelessWidget {
-  final _CareTask task;
+  final DailyCareItem task;
   final VoidCallback onToggle;
 
   const _CareTaskCard({
