@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
+import '../feeding/feeding_planner_screen.dart';
 import '../pets/add_pet_screen.dart';
 import '../pets/models/pet.dart';
 import '../pets/pet_profile_screen.dart';
@@ -433,6 +434,14 @@ class _HomeScreenState extends State<HomeScreen> {
         indicatorColor: AppColors.softMint,
         selectedIndex: _selectedIndex,
         onDestinationSelected: (index) {
+          if (index == 1) {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => const FeedingPlannerScreen(),
+              ),
+            );
+            return;
+          }
           if (index == 2) {
             _openPetProfile();
             return;
