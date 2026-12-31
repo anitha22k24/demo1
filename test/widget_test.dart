@@ -32,7 +32,8 @@ void main() {
     // Tap Get Started -> HomeScreen
     await tester.tap(find.text('Get Started'));
     await tester.pumpAndSettle();
-    expect(find.text('Milo'), findsOneWidget);
+    expect(find.text('Milo'), findsWidgets);
+    expect(find.text('Add Pet'), findsOneWidget);
     expect(find.text('Daily Progress'), findsOneWidget);
     expect(find.text("Today's Tasks"), findsOneWidget);
     expect(find.text('Pending Tasks (2)'), findsOneWidget);

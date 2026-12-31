@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
+import '../pets/add_pet_screen.dart';
+import '../pets/models/pet.dart';
 import 'widgets/pet_illustration.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -11,6 +13,32 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
+  int _selectedPetIndex = 0;
+
+  final List<Pet> _pets = [
+    const Pet(
+      id: '1',
+      name: 'Milo',
+      species: 'Dog',
+      breed: 'Golden Retriever',
+      age: '2 yrs',
+      weight: '28 kg',
+      gender: 'Male',
+      nextVet: 'Jan 18',
+    ),
+  ];
+
+  Future<void> _openAddPet() async {
+    final newPet = await Navigator.of(context).push<Pet>(
+      MaterialPageRoute(builder: (_) => const AddPetScreen()),
+    );
+    if (newPet != null && mounted) {
+      setState(() {
+        _pets.add(newPet);
+        _selectedPetIndex = _pets.length - 1;
+      });
+    }
+  }
 
   final List<_CareTask> _tasks = [
     _CareTask(
@@ -42,6 +70,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final activePet = _pets[_selectedPetIndex];
     final completedTasks = _tasks.where((t) => t.done).toList();
     final pendingTasks = _tasks.where((t) => !t.done).toList();
     final progress = _tasks.isEmpty ? 0.0 : completedTasks.length / _tasks.length;
@@ -91,7 +120,46 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
+
+              // Multiple Pets Switcher + Add Pet Button
+              SizedBox(
+                height: 44,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  children: [
+                    ...List.generate(_pets.length, (index) {
+                      final pet = _pets[index];
+                      final isSelected = index == _selectedPetIndex;
+                      return Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ChoiceChip(
+                          label: Text(pet.name),
+                          selected: isSelected,
+                          selectedColor: AppColors.pastelGreen,
+                          backgroundColor: AppColors.white,
+                          onSelected: (_) {
+                            setState(() {
+                              _selectedPetIndex = index;
+                            });
+                          },
+                        ),
+                      );
+                    }),
+                    ActionChip(
+                      avatar: const Icon(
+                        Icons.add_rounded,
+                        size: 18,
+                        color: AppColors.sageGreen,
+                      ),
+                      label: const Text('Add Pet'),
+                      backgroundColor: AppColors.softMint,
+                      onPressed: _openAddPet,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
 
               // Pet Details Card
               Container(
@@ -134,14 +202,14 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                               const SizedBox(height: 8),
                               Text(
-                                'Milo',
+                                activePet.name,
                                 style: textTheme.headlineSmall?.copyWith(
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                'Golden Retriever • 2 yrs',
+                                '${activePet.breed} • ${activePet.age} • ${activePet.gender}',
                                 style: textTheme.bodyMedium?.copyWith(
                                   color:
                                       AppColors.deepSage.withValues(alpha: 0.8),
@@ -154,20 +222,20 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     const SizedBox(height: 16),
                     Row(
-                      children: const [
+                      children: [
                         Expanded(
                           child: _PetStatPill(
                             icon: Icons.monitor_weight_outlined,
                             label: 'Weight',
-                            value: '28 kg',
+                            value: activePet.weight,
                           ),
                         ),
-                        SizedBox(width: 10),
+                        const SizedBox(width: 10),
                         Expanded(
                           child: _PetStatPill(
                             icon: Icons.vaccines_outlined,
                             label: 'Next Vet',
-                            value: 'Jan 18',
+                            value: activePet.nextVet,
                           ),
                         ),
                       ],
