@@ -183,6 +183,8 @@ class _PetProfileScreenState extends State<PetProfileScreen> {
                   children: [
                     _DetailRow(label: 'Age', value: _pet.age),
                     const Divider(height: 20),
+                    _DetailRow(label: 'Life Stage', value: _pet.lifeStage),
+                    const Divider(height: 20),
                     _DetailRow(label: 'Weight', value: _pet.weight),
                     const Divider(height: 20),
                     _DetailRow(label: 'Gender', value: _pet.gender),
